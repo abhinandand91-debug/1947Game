@@ -42,9 +42,9 @@ public static class MobileInput
     /// </summary>
     private static bool TryGetGameTouch(out Touch result)
     {
-        for (int i = 0; i < Input.touchCount; i++)
+        for (int touchIndex = 0; touchIndex < Input.touchCount; touchIndex++)
         {
-            Touch touch = Input.GetTouch(i);
+            Touch touch = Input.GetTouch(touchIndex);
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(touch.fingerId))
             {
                 continue;

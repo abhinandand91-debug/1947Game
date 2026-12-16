@@ -11,6 +11,7 @@ public class Laser : MonoBehaviour
     public bool EnemyWeapon;
     public float Drift; // sideways speed, used for spread shots
 
+    //--------- Unity Methods ------
     void Start()
     {
         // Safety net so lasers that drift off the sides never pile up
@@ -58,4 +59,5 @@ public class Laser : MonoBehaviour
         Sfx.Play("laser_hit", 0.4f);
         Destroy(this.gameObject);
     }
+    //--------- Unity Methods ------
 }

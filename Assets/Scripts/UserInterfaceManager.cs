@@ -27,6 +27,7 @@ public class UserInterfaceManager : MonoBehaviour
     private PauseMenu _pause;
     private readonly List<GameObject> _extraHearts = new List<GameObject>();
 
+    //--------- Unity Methods ------
     private void Awake()
     {
         BuildBestText();
@@ -38,6 +39,7 @@ public class UserInterfaceManager : MonoBehaviour
         _bestText.text = "Best: " + HighScore.Best;
     }
 
+    //--------- Unity Methods ------
     /// <summary>
     /// Creates the best score label on the main screen so no scene changes are needed.
     /// </summary>
@@ -95,9 +97,9 @@ public class UserInterfaceManager : MonoBehaviour
     public void RestoreHeart()
     {
         Transform health = GameScreen.transform.Find("Health");
-        for (int i = health.childCount - 1; i >= 0; i--)
+        for (int index = health.childCount - 1; index >= 0; index--)
         {
-            GameObject heart = health.GetChild(i).gameObject;
+            GameObject heart = health.GetChild(index).gameObject;
             if (!heart.activeSelf)
             {
                 heart.SetActive(true);

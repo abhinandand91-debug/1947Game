@@ -149,11 +149,11 @@ public class GameOverScreen : MonoBehaviour
     private IEnumerator FadeIn()
     {
         const float duration = 0.35f;
-        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
         {
-            float k = t / duration;
-            _group.alpha = k;
-            _panel.localScale = Vector3.one * Mathf.Lerp(0.85f, 1f, 1f - (1f - k) * (1f - k));
+            float progress = elapsed / duration;
+            _group.alpha = progress;
+            _panel.localScale = Vector3.one * Mathf.Lerp(0.85f, 1f, 1f - (1f - progress) * (1f - progress));
             yield return null;
         }
         _group.alpha = 1f;

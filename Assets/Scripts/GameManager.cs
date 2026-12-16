@@ -32,20 +32,35 @@ public class GameManager : MonoBehaviour
     private const int KillsPerLevel = 3;    // kills in a combo for each extra multiplier
     private const int MaxMultiplier = 5;
 
+    //--------- Unity Methods ------
     /// <summary>
-    /// Shows the name of the current wave and warns when the boss arrives.
+    /// Executes the beginning game logic 
     /// </summary>
-    private void AnnounceWave()
+    public void OnEnable()
     {
-        WaveDefinition wave = WaveConfig.Get(_wave);
-        if (wave.IsBoss)
+        Start();
+    }
+
+    void Start()
+    {
+        TogglePlayer(true);
+        Player.GetComponent<Player>().ResetHearts();
+
+        _score = 0;
+        _kills = 0;
+        _waveKills = 0;
+        _wave = 0;
+        _combo = 0;
+        ScreenFx.SetCombo(1, 0f);
+        _bossAlive = false;
+
+        // Start() also runs from OnEnable, so make sure only one spawn loop is ever active
+        CancelInvoke();
+        Player.GetComponent<Player>().SetWeaponLevel(1, false);
+        AnnounceWave();
+        if (SpawnEnemies)
         {
-            ScreenFx.Banner("BOSS INCOMING!", new Color(1f, 0.4f, 0.4f));
-            Sfx.Play("boss_alarm");
-        }
-        else
-        {
-            ScreenFx.Banner("WAVE " + (_wave + 1) + ": " + wave.Name, Color.white);
+            SpawnEnemy();
         }
     }
 
@@ -64,6 +79,24 @@ public class GameManager : MonoBehaviour
             return;
         }
         ScreenFx.SetCombo(Mathf.Min(MaxMultiplier, 1 + _combo / KillsPerLevel), remaining);
+    }
+
+    //--------- Unity Methods ------
+    /// <summary>
+    /// Shows the name of the current wave and warns when the boss arrives.
+    /// </summary>
+    private void AnnounceWave()
+    {
+        WaveDefinition wave = WaveConfig.Get(_wave);
+        if (wave.IsBoss)
+        {
+            ScreenFx.Banner("BOSS INCOMING!", new Color(1f, 0.4f, 0.4f));
+            Sfx.Play("boss_alarm");
+        }
+        else
+        {
+            ScreenFx.Banner("WAVE " + (_wave + 1) + ": " + wave.Name, Color.white);
+        }
     }
 
     private void SpawnShip(GameObject prefab, Vector3 position, WaveDefinition stats, bool boss)
@@ -115,37 +148,6 @@ public class GameManager : MonoBehaviour
         }
         UserInterface.RestoreAllHearts();
         ScreenFx.Popup(player.transform.position, "FULL HEALTH + HEART!", new Color(1f, 0.4f, 0.5f), 1.2f);
-    }
-
-    void Start()
-    {
-        TogglePlayer(true);
-        Player.GetComponent<Player>().ResetHearts();
-
-        _score = 0;
-        _kills = 0;
-        _waveKills = 0;
-        _wave = 0;
-        _combo = 0;
-        ScreenFx.SetCombo(1, 0f);
-        _bossAlive = false;
-
-        // Start() also runs from OnEnable, so make sure only one spawn loop is ever active
-        CancelInvoke();
-        Player.GetComponent<Player>().SetWeaponLevel(1, false);
-        AnnounceWave();
-        if (SpawnEnemies)
-        {
-            SpawnEnemy();
-        }
-    }
-
-    /// <summary>
-    /// Executes the beginning game logic 
-    /// </summary>
-    public void OnEnable()
-    {
-        Start();
     }
 
     /// <summary>

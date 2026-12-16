@@ -29,6 +29,7 @@ public class Enemy : Ship
 
     public bool IsBoss { get; private set; }
 
+    //--------- Unity Methods ------
     // Use this for initialization
     void Start()
     {
@@ -67,6 +68,37 @@ public class Enemy : Ship
         }
     }
 
+    /// <summary>
+    /// Chasers crash into the player: it costs the player a heart and destroys the chaser.
+    /// </summary>
+    private void OnCollisionEnter(Collision collision)
+    {
+        if (_type != EnemyType.Chaser || !collision.gameObject.CompareTag("Player"))
+        {
+            return;
+        }
+
+        Player player = collision.gameObject.GetComponent<Player>();
+        if (player != null)
+        {
+            player.CalculateHit(1);
+        }
+
+        Explosion.Spawn(transform.position, new Color(1f, 0.45f, 0.7f), 1f);
+        Sfx.Play("explosion_small");
+        Destroy(gameObject);
+    }
+
+    private void OnDestroy()
+    {
+        // Covers every way a boss can disappear, including the run ending
+        if (IsBoss)
+        {
+            ScreenFx.SetBossBar(0f, false);
+        }
+    }
+
+    //--------- Unity Methods ------
     /// <summary>
     /// Gets the a random position within a set range of the player every half a second
     /// </summary>
@@ -149,27 +181,6 @@ public class Enemy : Ship
     }
 
     /// <summary>
-    /// Chasers crash into the player: it costs the player a heart and destroys the chaser.
-    /// </summary>
-    private void OnCollisionEnter(Collision collision)
-    {
-        if (_type != EnemyType.Chaser || !collision.gameObject.CompareTag("Player"))
-        {
-            return;
-        }
-
-        Player player = collision.gameObject.GetComponent<Player>();
-        if (player != null)
-        {
-            player.CalculateHit(1);
-        }
-
-        Explosion.Spawn(transform.position, new Color(1f, 0.45f, 0.7f), 1f);
-        Sfx.Play("explosion_small");
-        Destroy(gameObject);
-    }
-
-    /// <summary>
     /// Regular enemies fire one laser; the boss fires a five-way fan.
     /// </summary>
     private void Fire()
@@ -219,15 +230,6 @@ public class Enemy : Ship
         ScreenFx.Flash(new Color(1f, 0.1f, 0.1f), 0.4f);
         CameraShake.Shake(0.4f, 0.4f);
         Sfx.Play("boss_alarm");
-    }
-
-    private void OnDestroy()
-    {
-        // Covers every way a boss can disappear, including the run ending
-        if (IsBoss)
-        {
-            ScreenFx.SetBossBar(0f, false);
-        }
     }
 
     public override void CalculateHit(int amount)

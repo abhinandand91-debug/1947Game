@@ -14,38 +14,7 @@ public class HitFlash : MonoBehaviour
     private Color[] _original;
     private float _timer;
 
-    /// <summary>
-    /// Plays the flash on the target, adding the component the first time it is needed.
-    /// </summary>
-    public static void Play(GameObject target)
-    {
-        HitFlash flash = target.GetComponent<HitFlash>();
-        if (flash == null)
-        {
-            flash = target.AddComponent<HitFlash>();
-        }
-        flash.Begin();
-    }
-
-    private void Begin()
-    {
-        if (_renderers == null)
-        {
-            _renderers = GetComponentsInChildren<SpriteRenderer>();
-            _original = new Color[_renderers.Length];
-            for (int i = 0; i < _renderers.Length; i++)
-            {
-                _original[i] = _renderers[i].color;
-            }
-        }
-
-        _timer = Duration;
-        foreach (SpriteRenderer sprite in _renderers)
-        {
-            sprite.color = new Color(1f, 0.35f, 0.35f, sprite.color.a);
-        }
-    }
-
+    //--------- Unity Methods ------
     private void Update()
     {
         if (_timer <= 0f)
@@ -70,13 +39,46 @@ public class HitFlash : MonoBehaviour
         }
     }
 
+    //--------- Unity Methods ------
+    /// <summary>
+    /// Plays the flash on the target, adding the component the first time it is needed.
+    /// </summary>
+    public static void Play(GameObject target)
+    {
+        HitFlash flash = target.GetComponent<HitFlash>();
+        if (flash == null)
+        {
+            flash = target.AddComponent<HitFlash>();
+        }
+        flash.Begin();
+    }
+
+    private void Begin()
+    {
+        if (_renderers == null)
+        {
+            _renderers = GetComponentsInChildren<SpriteRenderer>();
+            _original = new Color[_renderers.Length];
+            for (int rendererIndex = 0; rendererIndex < _renderers.Length; rendererIndex++)
+            {
+                _original[rendererIndex] = _renderers[rendererIndex].color;
+            }
+        }
+
+        _timer = Duration;
+        foreach (SpriteRenderer sprite in _renderers)
+        {
+            sprite.color = new Color(1f, 0.35f, 0.35f, sprite.color.a);
+        }
+    }
+
     private void Restore()
     {
-        for (int i = 0; i < _renderers.Length; i++)
+        for (int rendererIndex = 0; rendererIndex < _renderers.Length; rendererIndex++)
         {
-            if (_renderers[i] != null)
+            if (_renderers[rendererIndex] != null)
             {
-                _renderers[i].color = _original[i];
+                _renderers[rendererIndex].color = _original[rendererIndex];
             }
         }
     }

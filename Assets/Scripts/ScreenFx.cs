@@ -238,14 +238,14 @@ public class ScreenFx : MonoBehaviour
         Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
         texture.wrapMode = TextureWrapMode.Clamp;
 
-        for (int y = 0; y < size; y++)
+        for (int row = 0; row < size; row++)
         {
-            for (int x = 0; x < size; x++)
+            for (int column = 0; column < size; column++)
             {
-                float dx = (x + 0.5f) / size * 2f - 1f;
-                float dy = (y + 0.5f) / size * 2f - 1f;
+                float dx = (column + 0.5f) / size * 2f - 1f;
+                float dy = (row + 0.5f) / size * 2f - 1f;
                 float edge = Mathf.Clamp01((Mathf.Sqrt(dx * dx + dy * dy) - 0.55f) / 0.75f);
-                texture.SetPixel(x, y, new Color(1f, 1f, 1f, edge * edge));
+                texture.SetPixel(column, row, new Color(1f, 1f, 1f, edge * edge));
             }
         }
         texture.Apply();
@@ -263,9 +263,9 @@ public class ScreenFx : MonoBehaviour
 
     private IEnumerator FlashRoutine(Color color, float peakAlpha)
     {
-        for (float t = 0f; t < 0.35f; t += Time.unscaledDeltaTime)
+        for (float elapsed = 0f; elapsed < 0.35f; elapsed += Time.unscaledDeltaTime)
         {
-            _flash.color = new Color(color.r, color.g, color.b, peakAlpha * (1f - t / 0.35f));
+            _flash.color = new Color(color.r, color.g, color.b, peakAlpha * (1f - elapsed / 0.35f));
             yield return null;
         }
         _flash.color = Color.clear;
@@ -282,9 +282,9 @@ public class ScreenFx : MonoBehaviour
 
     private IEnumerator PressureRoutine()
     {
-        for (float t = 0f; ; t += Time.unscaledDeltaTime)
+        for (float elapsed = 0f; ; elapsed += Time.unscaledDeltaTime)
         {
-            float alpha = 0.18f + 0.22f * (0.5f + 0.5f * Mathf.Sin(t * Mathf.PI * 2f));
+            float alpha = 0.18f + 0.22f * (0.5f + 0.5f * Mathf.Sin(elapsed * Mathf.PI * 2f));
             _vignette.color = new Color(1f, 0.1f, 0.1f, alpha);
             yield return null;
         }
@@ -293,9 +293,9 @@ public class ScreenFx : MonoBehaviour
     private IEnumerator FadeVignetteRoutine()
     {
         Color start = _vignette.color;
-        for (float t = 0f; t < 0.4f; t += Time.unscaledDeltaTime)
+        for (float elapsed = 0f; elapsed < 0.4f; elapsed += Time.unscaledDeltaTime)
         {
-            _vignette.color = new Color(start.r, start.g, start.b, start.a * (1f - t / 0.4f));
+            _vignette.color = new Color(start.r, start.g, start.b, start.a * (1f - elapsed / 0.4f));
             yield return null;
         }
         _vignette.color = Color.clear;
@@ -338,13 +338,13 @@ public class ScreenFx : MonoBehaviour
         RectTransform rect = label.rectTransform;
         Vector3 start = rect.position;
 
-        for (float t = 0f; t < duration; t += Time.unscaledDeltaTime)
+        for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
         {
-            float k = t / duration;
-            float eased = 1f - Mathf.Pow(1f - k, 3f);
+            float progress = elapsed / duration;
+            float eased = 1f - Mathf.Pow(1f - progress, 3f);
             rect.position = start + Vector3.up * (rise * eased);
-            rect.localScale = Vector3.one * (scale * (k < 0.2f ? OutBack(k / 0.2f) : 1f));
-            label.color = new Color(color.r, color.g, color.b, k < 0.6f ? 1f : 1f - (k - 0.6f) / 0.4f);
+            rect.localScale = Vector3.one * (scale * (progress < 0.2f ? OutBack(progress / 0.2f) : 1f));
+            label.color = new Color(color.r, color.g, color.b, progress < 0.6f ? 1f : 1f - (progress - 0.6f) / 0.4f);
             yield return null;
         }
 
@@ -352,10 +352,10 @@ public class ScreenFx : MonoBehaviour
         _popupPool.Enqueue(label);
     }
 
-    private static float OutBack(float k)
+    private static float OutBack(float progress)
     {
         const float c1 = 1.70158f;
         const float c3 = c1 + 1f;
-        return 1f + c3 * Mathf.Pow(k - 1f, 3f) + c1 * Mathf.Pow(k - 1f, 2f);
+        return 1f + c3 * Mathf.Pow(progress - 1f, 3f) + c1 * Mathf.Pow(progress - 1f, 2f);
     }
 }

@@ -12,6 +12,19 @@ public class ScreenAdapter : MonoBehaviour
     private const float DesignHalfWidth = 6.67f; // half of the 4:3 play field at orthographic size 5
     private const float MinOrthographicSize = 5f;
 
+    //--------- Unity Methods ------
+    private void Start()
+    {
+        Fit();
+    }
+
+    private void Update()
+    {
+        // Handles rotation and window resizing
+        Fit();
+    }
+
+    //--------- Unity Methods ------
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Install()
     {
@@ -22,17 +35,6 @@ public class ScreenAdapter : MonoBehaviour
         {
             Camera.main.gameObject.AddComponent<ScreenAdapter>();
         }
-    }
-
-    private void Start()
-    {
-        Fit();
-    }
-
-    private void Update()
-    {
-        // Handles rotation and window resizing
-        Fit();
     }
 
     private void Fit()

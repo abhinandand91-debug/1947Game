@@ -22,6 +22,24 @@ public class MobileControls : MonoBehaviour
     /// <summary>True while the on-screen fire button is held down.</summary>
     public static bool FireHeld { get; private set; }
 
+    //--------- Unity Methods ------
+    private void Update()
+    {
+        if (!_visible)
+        {
+            return;
+        }
+
+        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
+        {
+            RequestPause();
+        }
+
+        // Auto-fire can be switched in the pause menu, so keep the fire button in sync
+        Refresh();
+    }
+
+    //--------- Unity Methods ------
     public static void Create(Font font, Action onPause)
     {
         if (_instance != null)
@@ -66,7 +84,8 @@ public class MobileControls : MonoBehaviour
         gameObject.AddComponent<GraphicRaycaster>();
 
         _pauseButton = MakeButton("Pause", "II", font, new Vector2(0f, 0f), new Vector2(60f, 60f), new Vector2(90f, 90f), new Color(0f, 0f, 0f, 0.45f));
-        _pauseButton.GetComponent<Button>().onClick.AddListener(delegate { RequestPause(); });
+        _pauseButton.GetComponent<Button>().onClick.AddListener(delegate
+        { RequestPause(); });
 
         _fireButton = MakeButton("Fire", "FIRE", font, new Vector2(1f, 0f), new Vector2(-150f, 150f), new Vector2(200f, 200f), new Color(0.9f, 0.25f, 0.25f, 0.5f));
         EventTrigger trigger = _fireButton.AddComponent<EventTrigger>();
@@ -108,24 +127,9 @@ public class MobileControls : MonoBehaviour
     {
         EventTrigger.Entry entry = new EventTrigger.Entry();
         entry.eventID = type;
-        entry.callback.AddListener(delegate { FireHeld = held; });
+        entry.callback.AddListener(delegate
+        { FireHeld = held; });
         trigger.triggers.Add(entry);
-    }
-
-    private void Update()
-    {
-        if (!_visible)
-        {
-            return;
-        }
-
-        if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
-        {
-            RequestPause();
-        }
-
-        // Auto-fire can be switched in the pause menu, so keep the fire button in sync
-        Refresh();
     }
 
     private void RequestPause()

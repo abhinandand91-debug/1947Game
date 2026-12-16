@@ -57,9 +57,12 @@ public static class Difficulty
     {
         switch (Level)
         {
-            case Easy: return easy;
-            case Hard: return hard;
-            default: return normal;
+            case Easy:
+                return easy;
+            case Hard:
+                return hard;
+            default:
+                return normal;
         }
     }
 }

@@ -16,6 +16,7 @@ public class EnvrionmentManager : MonoBehaviour
     private float _movingVerticalMutliplier = 0;
     private float _movingHorizontalMutliplier = 0;
 
+    //--------- Unity Methods ------
     void Start()
     {
         _backgroundRenderer = GetComponent<Renderer>();
@@ -33,7 +34,7 @@ public class EnvrionmentManager : MonoBehaviour
                     _backgroundRenderer.material.mainTextureOffset.x + _movingHorizontalMutliplier, _backgroundRenderer.material.mainTextureOffset.y));
 
         }
-       
+
         if (_movingVerticalMutliplier != 0) //Up
         {
             _backgroundRenderer.material.SetTextureOffset("_MainTex", new Vector2(
@@ -43,6 +44,7 @@ public class EnvrionmentManager : MonoBehaviour
 
     }
 
+    //--------- Unity Methods ------
     /// <summary>
     /// Sets the direction (if any) that the player is moving in order to adjust the background
     /// </summary>

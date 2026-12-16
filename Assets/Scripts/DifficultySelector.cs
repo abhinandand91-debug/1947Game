@@ -30,19 +30,19 @@ public class DifficultySelector : MonoBehaviour
         rect.anchorMax = new Vector2(0.5f, 0.3f);
         rect.sizeDelta = new Vector2(740f, 70f);
 
-        for (int i = 0; i < _buttons.Length; i++)
+        for (int buttonIndex = 0; buttonIndex < _buttons.Length; buttonIndex++)
         {
-            GameObject buttonObject = new GameObject(Names[i], typeof(RectTransform));
+            GameObject buttonObject = new GameObject(Names[buttonIndex], typeof(RectTransform));
             buttonObject.transform.SetParent(transform, false);
 
             Image image = buttonObject.AddComponent<Image>();
-            image.rectTransform.anchoredPosition = new Vector2((i - 1) * 250f, 0f);
+            image.rectTransform.anchoredPosition = new Vector2((buttonIndex - 1) * 250f, 0f);
             image.rectTransform.sizeDelta = new Vector2(230f, 70f);
-            _buttons[i] = image;
+            _buttons[buttonIndex] = image;
 
             Button button = buttonObject.AddComponent<Button>();
             button.targetGraphic = image;
-            int index = i;
+            int index = buttonIndex;
             button.onClick.AddListener(() => Select(index));
 
             GameObject labelObject = new GameObject("Label", typeof(RectTransform));
@@ -51,7 +51,7 @@ public class DifficultySelector : MonoBehaviour
             label.font = font != null ? font : Font.CreateDynamicFontFromOSFont("Arial", 16);
             label.fontSize = 34;
             label.alignment = TextAnchor.MiddleCenter;
-            label.text = Names[i];
+            label.text = Names[buttonIndex];
             label.color = Color.white;
             label.raycastTarget = false;
             label.rectTransform.sizeDelta = new Vector2(230f, 70f);
@@ -69,9 +69,9 @@ public class DifficultySelector : MonoBehaviour
 
     private void Refresh()
     {
-        for (int i = 0; i < _buttons.Length; i++)
+        for (int buttonIndex = 0; buttonIndex < _buttons.Length; buttonIndex++)
         {
-            _buttons[i].color = i == Difficulty.Level ? new Color(0.2f, 0.7f, 0.35f) : new Color(0.3f, 0.34f, 0.42f);
+            _buttons[buttonIndex].color = buttonIndex == Difficulty.Level ? new Color(0.2f, 0.7f, 0.35f) : new Color(0.3f, 0.34f, 0.42f);
         }
     }
 }

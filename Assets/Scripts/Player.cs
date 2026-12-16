@@ -14,11 +14,37 @@ public class Player : Ship
     public float BackgroundMultiplyer = 0.008f;
     public UserInterfaceManager UserInterface;
 
+
+    public int WeaponLevel { get; private set; }
+
+    private static readonly float[] FireDelayScale = { 1f, 0.8f, 0.8f, 0.8f, 0.65f };
+
+    private float _baseFireDelay;
+    private Vector3 _startPosition;
+
+    //--------- Unity Methods ------
+    void Awake()
+    {
+        _startPosition = transform.position;
+    }
+
+    void OnEnable()
+    {
+        // A pending cooldown is cancelled when the player is disabled, so reset for every new run
+        transform.position = _startPosition;
+        CanShoot = true;
+        _shieldTime = 0f;
+        if (_shieldAura != null)
+        {
+            _shieldAura.SetActive(false);
+        }
+    }
+
     // Update is called once per frame
     void Update()
     {
         UpdateShield();
-	
+
         if (MobileInput.Horizontal(transform.position) < 0) //Move left
         {
             transform.position = Vector3.Lerp(transform.position, transform.position + Vector3.left, Speed * Time.deltaTime);
@@ -58,31 +84,7 @@ public class Player : Ship
         }
     }
 
-
-    public int WeaponLevel { get; private set; }
-
-    private static readonly float[] FireDelayScale = { 1f, 0.8f, 0.8f, 0.8f, 0.65f };
-
-    private float _baseFireDelay;
-    private Vector3 _startPosition;
-
-    void Awake()
-    {
-        _startPosition = transform.position;
-    }
-
-    void OnEnable()
-    {
-        // A pending cooldown is cancelled when the player is disabled, so reset for every new run
-        transform.position = _startPosition;
-        CanShoot = true;
-        _shieldTime = 0f;
-        if (_shieldAura != null)
-        {
-            _shieldAura.SetActive(false);
-        }
-    }
-
+    //--------- Unity Methods ------
     /// <summary>
     /// Sets the weapon level (1-5). Higher levels shoot faster and add more lasers.
     /// </summary>
@@ -317,7 +319,7 @@ public class Player : Ship
             Explosion.Spawn(transform.position, new Color(0.4f, 0.7f, 1f), 2f);
             CameraShake.Shake(0.6f, 0.5f);
             Sfx.Play("explosion_big");
-            GameMngr.EndGame(); 
+            GameMngr.EndGame();
         }
     }
 

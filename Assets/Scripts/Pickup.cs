@@ -27,6 +27,39 @@ public class Pickup : MonoBehaviour
     private SpriteRenderer _renderer;
     private float _age;
 
+    //--------- Unity Methods ------
+    private void Start()
+    {
+        _player = FindObjectOfType<Player>();
+        _renderer = GetComponent<SpriteRenderer>();
+    }
+
+    private void Update()
+    {
+        _age += Time.deltaTime;
+
+        // Pickups vanish when the run ends (the player is switched off) or after a while
+        if (_age > Lifetime || _player == null || !_player.gameObject.activeInHierarchy)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        transform.position += Vector3.back * FallSpeed * Time.deltaTime;
+
+        // Gentle pulse, and blink during the last few seconds
+        transform.localScale = Vector3.one * (0.9f + 0.1f * Mathf.Sin(_age * 6f));
+        _renderer.enabled = _age < Lifetime - 3f || Mathf.Repeat(_age, 0.3f) > 0.15f;
+
+        Vector3 toPlayer = _player.transform.position - transform.position;
+        toPlayer.y = 0f;
+        if (toPlayer.magnitude < PickupRadius)
+        {
+            Collect();
+        }
+    }
+
+    //--------- Unity Methods ------
     /// <summary>
     /// Rolls for a drop at the given position. Heart is the most common, Bomb the rarest.
     /// </summary>
@@ -59,43 +92,18 @@ public class Pickup : MonoBehaviour
         sprite.sortingOrder = 8;
         switch (type)
         {
-            case PickupType.Heart: sprite.sprite = PickupSprites.Heart; break;
-            case PickupType.Shield: sprite.sprite = PickupSprites.Shield; break;
-            default: sprite.sprite = PickupSprites.Bomb; break;
+            case PickupType.Heart:
+                sprite.sprite = PickupSprites.Heart;
+                break;
+            case PickupType.Shield:
+                sprite.sprite = PickupSprites.Shield;
+                break;
+            default:
+                sprite.sprite = PickupSprites.Bomb;
+                break;
         }
 
         go.AddComponent<Pickup>().Type = type;
-    }
-
-    private void Start()
-    {
-        _player = FindObjectOfType<Player>();
-        _renderer = GetComponent<SpriteRenderer>();
-    }
-
-    private void Update()
-    {
-        _age += Time.deltaTime;
-
-        // Pickups vanish when the run ends (the player is switched off) or after a while
-        if (_age > Lifetime || _player == null || !_player.gameObject.activeInHierarchy)
-        {
-            Destroy(gameObject);
-            return;
-        }
-
-        transform.position += Vector3.back * FallSpeed * Time.deltaTime;
-
-        // Gentle pulse, and blink during the last few seconds
-        transform.localScale = Vector3.one * (0.9f + 0.1f * Mathf.Sin(_age * 6f));
-        _renderer.enabled = _age < Lifetime - 3f || Mathf.Repeat(_age, 0.3f) > 0.15f;
-
-        Vector3 toPlayer = _player.transform.position - transform.position;
-        toPlayer.y = 0f;
-        if (toPlayer.magnitude < PickupRadius)
-        {
-            Collect();
-        }
     }
 
     private void Collect()

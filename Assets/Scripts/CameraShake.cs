@@ -15,6 +15,30 @@ public class CameraShake : MonoBehaviour
     private float _elapsed;
     private Vector3 _lastOffset;
 
+    //--------- Unity Methods ------
+    private void Awake()
+    {
+        _instance = this;
+    }
+
+    private void LateUpdate()
+    {
+        // Remove last frame's offset so other scripts can still move the camera
+        Vector3 basePosition = transform.position - _lastOffset;
+        _lastOffset = Vector3.zero;
+
+        if (_elapsed < _duration)
+        {
+            _elapsed += Time.deltaTime;
+            float fade = 1f - Mathf.Clamp01(_elapsed / _duration);
+            Vector2 random = Random.insideUnitCircle * _magnitude * fade;
+            _lastOffset = transform.right * random.x + transform.up * random.y;
+        }
+
+        transform.position = basePosition + _lastOffset;
+    }
+
+    //--------- Unity Methods ------
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Install()
     {
@@ -46,27 +70,5 @@ public class CameraShake : MonoBehaviour
         _instance._magnitude = magnitude;
         _instance._duration = duration;
         _instance._elapsed = 0f;
-    }
-
-    private void Awake()
-    {
-        _instance = this;
-    }
-
-    private void LateUpdate()
-    {
-        // Remove last frame's offset so other scripts can still move the camera
-        Vector3 basePosition = transform.position - _lastOffset;
-        _lastOffset = Vector3.zero;
-
-        if (_elapsed < _duration)
-        {
-            _elapsed += Time.deltaTime;
-            float fade = 1f - Mathf.Clamp01(_elapsed / _duration);
-            Vector2 random = Random.insideUnitCircle * _magnitude * fade;
-            _lastOffset = transform.right * random.x + transform.up * random.y;
-        }
-
-        transform.position = basePosition + _lastOffset;
     }
 }

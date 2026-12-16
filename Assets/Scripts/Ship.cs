@@ -26,12 +26,14 @@ public class Ship : MonoBehaviour
     protected EnvrionmentManager EnvironmentMngr;
 
 
+    //--------- Unity Methods ------
     // Use this for initialization
     void Start()
     {
         EnvironmentMngr = GameObject.FindObjectOfType<EnvrionmentManager>();
     }
 
+    //--------- Unity Methods ------
     /// <summary>
     /// Creates an instance of the laser game object and disables firing based on the FireDelay
     /// </summary>
